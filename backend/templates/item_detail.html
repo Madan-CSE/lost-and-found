@@ -1,0 +1,184 @@
+<!-- Detailed page for a single item report. -->
+{% extends "base.html" %}
+{% block content %}
+<section class="panel detail-hero">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ item.type_label }} Report</p>
+      <h1>{{ item.title }}</h1>
+      <p class="lead">{{ item.description }}</p>
+    </div>
+
+    <div class="pill-row">
+      <span class="pill pill-{{ item.type }}">{{ item.type_label }}</span>
+      <span class="pill pill-status">{{ item.status_label }}</span>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <article class="info-card">
+      <h3>Report details</h3>
+      <ul class="detail-list">
+        <li><strong>Category:</strong> {{ item.category|title }}</li>
+        <li><strong>Location:</strong> {{ item.location_text }}</li>
+        <li><strong>Incident time:</strong> {{ item.incident_label }}</li>
+        <li><strong>Color:</strong> {{ item.color or "Not specified" }}</li>
+        <li><strong>Brand:</strong> {{ item.brand or "Not specified" }}</li>
+        <li><strong>Distinctive features:</strong> {{ item.distinctive_features or "Not specified" }}</li>
+        <li><strong>Published:</strong> {{ item.created_label }}</li>
+      </ul>
+    </article>
+
+    <article class="info-card">
+      <h3>Return information</h3>
+      <ul class="detail-list">
+        <li><strong>Report owner:</strong> {{ item.owner_name or "Hidden" }}</li>
+        <li><strong>Public contact:</strong> {{ item.contact_for_viewer or "Not shared" }}</li>
+        {% if item.reward_note %}
+        <li><strong>Reward note:</strong> {{ item.reward_note }}</li>
+        {% endif %}
+        {% if item.handed_to_admin %}
+        <li><strong>Admin handover:</strong> Yes</li>
+        <li><strong>Storage location:</strong> {{ item.storage_location or "Not provided" }}</li>
+        {% endif %}
+        <li><strong>Match count:</strong> {{ item.match_count }}</li>
+        {% if item.type == 'found' %}
+        <li><strong>Claim count:</strong> {{ item.claim_count }}</li>
+        {% endif %}
+      </ul>
+    </article>
+  </div>
+
+  {% if item.can_edit %}
+  <div class="button-row">
+    <a class="button button-secondary" href="{{ url_for('edit_item', item_id=item.id_str) }}">Edit Report</a>
+    <form method="post" action="{{ url_for('update_item_status', item_id=item.id_str) }}">
+      {% if item.status == 'resolved' %}
+      <button class="button button-secondary" name="action" value="reopen" type="submit">Reopen Report</button>
+      {% else %}
+      <button class="button button-primary" name="action" value="resolve" type="submit">Mark as Returned</button>
+      {% endif %}
+    </form>
+  </div>
+  {% endif %}
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Match Suggestions</p>
+        <h2>Reports that look related</h2>
+      </div>
+    </div>
+
+    {% if related_matches %}
+    <div class="stack-list">
+      {% for match in related_matches %}
+      <article class="list-card">
+        <div class="list-card-main">
+          <div class="title-row">
+            <h3><a href="{{ url_for('item_detail', item_id=match.counterpart.id_str) }}">{{ match.counterpart.title }}</a></h3>
+            <span class="score-badge">{{ match.score_label }}</span>
+          </div>
+          <p>{{ match.counterpart.description }}</p>
+          <p class="muted">{{ match.counterpart.location_text }} • {{ match.counterpart.incident_label }}</p>
+          {% if match.reasons %}
+          <ul class="detail-list">
+            {% for reason in match.reasons %}
+            <li>{{ reason }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No strong matches are stored for this report yet.</p>
+    {% endif %}
+  </article>
+
+  {% if item.type == 'found' %}
+  <article class="panel">
+    {% if item.can_edit %}
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Claim Review</p>
+        <h2>Manage incoming claims</h2>
+      </div>
+    </div>
+
+    {% if claim_cards %}
+    <div class="stack-list">
+      {% for claim in claim_cards %}
+      <article class="list-card">
+        <div class="list-card-main">
+          <div class="title-row">
+            <h3>{{ claim.claimant_name }}</h3>
+            <span class="pill pill-status">{{ claim.status_label }}</span>
+          </div>
+          <p><strong>Evidence:</strong> {{ claim.evidence }}</p>
+          <p class="muted">Preferred contact: {{ claim.preferred_contact or "Not specified" }}</p>
+          <p class="muted">Meeting preference: {{ claim.meeting_preference or "Not specified" }}</p>
+          {% if claim.linked_lost_item %}
+          <p class="muted">Linked lost report: <a href="{{ url_for('item_detail', item_id=claim.linked_lost_item.id_str) }}">{{ claim.linked_lost_item.title }}</a></p>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No one has submitted a claim for this found item yet.</p>
+    {% endif %}
+
+    {% else %}
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Claim This Item</p>
+        <h2>Submit proof of ownership</h2>
+      </div>
+    </div>
+
+    {% if existing_claim %}
+    <div class="banner-card">
+      <p><strong>Your latest claim status:</strong> {{ existing_claim.status_label }}</p>
+      {% if existing_claim.review_note %}
+      <p>{{ existing_claim.review_note }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if item.can_claim %}
+    <form method="post" action="{{ url_for('create_claim', item_id=item.id_str) }}" class="stack-form">
+      <label>
+        <span>Proof of ownership</span>
+        <textarea name="evidence" placeholder="Describe something only the owner would know." required></textarea>
+      </label>
+      <label>
+        <span>Preferred contact</span>
+        <input name="preferred_contact" placeholder="Phone number, email, or messaging app" />
+      </label>
+      <label>
+        <span>Preferred meeting or handover plan</span>
+        <input name="meeting_preference" placeholder="Library desk, admin office, hostel lobby..." />
+      </label>
+      <label>
+        <span>Link one of your lost reports (optional)</span>
+        <select name="linked_lost_item_id">
+          <option value="">No linked lost report</option>
+          {% for lost_report in my_lost_reports %}
+          <option value="{{ lost_report.id_str }}">{{ lost_report.title }} - {{ lost_report.incident_label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="button button-primary" type="submit">Submit Claim</button>
+    </form>
+    {% else %}
+    <p class="empty-state">This found report is not available for new claims right now.</p>
+    {% endif %}
+    {% endif %}
+  </article>
+  {% endif %}
+</section>
+{% endblock %}

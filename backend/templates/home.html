@@ -1,0 +1,71 @@
+<!-- Public landing page shown before authentication. -->
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-panel">
+  <div class="hero-copy">
+    <p class="eyebrow">Campus Workflow</p>
+    <h1>One place to report, match, and return lost items.</h1>
+    <p class="lead">
+      This system helps students and staff report lost or found belongings, track claims,
+      surface likely matches, and close the loop when an item is returned.
+    </p>
+    <div class="button-row">
+      <a class="button button-primary" href="{{ url_for('signup') }}">Start Reporting</a>
+      <a class="button button-secondary" href="{{ url_for('login') }}">Log In</a>
+    </div>
+  </div>
+
+  <div class="hero-card">
+    <h2>How it works</h2>
+    <ul class="feature-list">
+      <li>Report a lost or found item with detailed descriptions.</li>
+      <li>Search campus reports and review suggested match scores.</li>
+      <li>Submit claims for found items and track admin decisions.</li>
+      <li>Use notifications to keep everyone updated until return is complete.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="metric-card">
+    <span class="metric-value">{{ public_metrics.lost_reports }}</span>
+    <span class="metric-label">Lost reports</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ public_metrics.found_reports }}</span>
+    <span class="metric-label">Found reports</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ public_metrics.returned_items }}</span>
+    <span class="metric-label">Returned items</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ public_metrics.registered_users }}</span>
+    <span class="metric-label">Registered users</span>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Built For Real Campus Use</p>
+      <h2>Designed for a cleaner return process</h2>
+    </div>
+  </div>
+
+  <div class="three-column-grid">
+    <article class="info-card">
+      <h3>Detailed Reports</h3>
+      <p>Capture title, category, location, color, brand, reward notes, and distinctive features.</p>
+    </article>
+    <article class="info-card">
+      <h3>Claim Workflow</h3>
+      <p>Found-item claims include proof of ownership, contact preference, and optional linked lost reports.</p>
+    </article>
+    <article class="info-card">
+      <h3>Admin Visibility</h3>
+      <p>Staff can review pending claims, monitor stored items, and resolve returns from one dashboard.</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

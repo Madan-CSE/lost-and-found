@@ -1,0 +1,20 @@
+# Python cache and local environments
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+backend/.venv/
+
+# Local secrets
+.env
+backend/.env
+
+# Tooling and editor folders
+.pytest_cache/
+.mypy_cache/
+.idea/
+.vscode/
+.DS_Store
+
+# Logs
+*.log

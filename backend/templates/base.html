@@ -1,0 +1,64 @@
+<!-- Base layout shared by all pages in the Flask application. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Standard metadata keeps the pages responsive and easy to share. -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ page_title or "Campus Lost & Found Tracker" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <!-- The site header keeps the main navigation available across the project. -->
+    <header class="site-header">
+      <div class="shell nav-row">
+        <a class="brand" href="{{ url_for('home') }}">
+          <span class="brand-mark">LF</span>
+          <span>
+            <strong>Campus Lost & Found</strong>
+            <small>Return what matters faster</small>
+          </span>
+        </a>
+
+        <nav class="nav-links">
+          {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('search') }}">Search</a>
+          <a href="{{ url_for('my_items') }}">My Reports</a>
+          <a href="{{ url_for('my_claims') }}">My Claims</a>
+          {% if session.get('role') == 'admin' %}
+          <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+          {% endif %}
+          <a class="nav-cta" href="{{ url_for('logout') }}">Logout</a>
+          {% else %}
+          <a href="{{ url_for('home') }}">Home</a>
+          <a href="{{ url_for('login') }}">Login</a>
+          <a class="nav-cta" href="{{ url_for('signup') }}">Create Account</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <!-- Flash messages surface feedback for all form actions in one consistent place. -->
+    <main class="shell page-shell">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <section class="flash-stack">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </section>
+      {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- A lightweight footer gives the project a finished feel for deployment. -->
+    <footer class="site-footer">
+      <div class="shell footer-row">
+        <p>Flask + MongoDB campus workflow for reporting, matching, and returning lost items.</p>
+      </div>
+    </footer>
+  </body>
+</html>

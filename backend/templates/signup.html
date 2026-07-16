@@ -1,0 +1,31 @@
+<!-- Signup page for new users. -->
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-layout">
+  <article class="auth-panel">
+    <p class="eyebrow">Get Started</p>
+    <h1>Create your account and start helping items get home.</h1>
+    <p class="lead">Once signed in, you can report items, claim found belongings, and receive match alerts.</p>
+  </article>
+
+  <article class="panel auth-form-panel">
+    <h2>Create Account</h2>
+    <form method="post" class="stack-form">
+      <label>
+        <span>Full name</span>
+        <input name="name" placeholder="Your full name" required />
+      </label>
+      <label>
+        <span>Email address</span>
+        <input name="email" type="email" placeholder="name@campus.edu" required />
+      </label>
+      <label>
+        <span>Password</span>
+        <input name="password" type="password" placeholder="At least 8 characters" required />
+      </label>
+      <button class="button button-primary" type="submit">Create Account</button>
+    </form>
+    <p class="form-footnote">Already registered? <a href="{{ url_for('login') }}">Log in</a>.</p>
+  </article>
+</section>
+{% endblock %}

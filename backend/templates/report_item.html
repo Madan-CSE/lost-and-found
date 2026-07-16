@@ -1,0 +1,105 @@
+<!-- Shared form for creating and editing item reports. -->
+{% extends "base.html" %}
+{% block content %}
+<section class="panel form-panel">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ "Edit Report" if mode == 'edit' else "New Report" }}</p>
+      <h1>{{ page_title }}</h1>
+      <p class="lead">
+        Add as many specific details as possible so the matching system and other users can identify the item quickly.
+      </p>
+    </div>
+  </div>
+
+  <form method="post" class="report-grid">
+    <!-- Basic report identity fields come first. -->
+    <label>
+      <span>Title</span>
+      <input name="title" value="{{ form_values.title }}" placeholder="Black backpack with charger" required />
+    </label>
+
+    <label>
+      <span>Category</span>
+      <select name="category" required>
+        <option value="">Choose a category</option>
+        {% for category in item_categories %}
+        <option value="{{ category }}" {% if form_values.category == category %}selected{% endif %}>{{ category|title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      <span>Location</span>
+      <input name="location_text" value="{{ form_values.location_text }}" placeholder="Library reading room" required />
+    </label>
+
+    <label>
+      <span>Date and time</span>
+      <input name="date_time" type="datetime-local" value="{{ form_values.date_time }}" required />
+    </label>
+
+    <!-- Secondary descriptors help matching without overcomplicating the form. -->
+    <label>
+      <span>Color</span>
+      <input name="color" value="{{ form_values.color }}" placeholder="Black" />
+    </label>
+
+    <label>
+      <span>Brand</span>
+      <input name="brand" value="{{ form_values.brand }}" placeholder="HP, Nike, Dell..." />
+    </label>
+
+    <label class="full-width">
+      <span>Description</span>
+      <textarea name="description" placeholder="What does it look like and what was inside?" required>{{ form_values.description }}</textarea>
+    </label>
+
+    <label class="full-width">
+      <span>Distinctive features</span>
+      <textarea name="distinctive_features" placeholder="Stickers, scratches, keychains, initials, case color...">{{ form_values.distinctive_features }}</textarea>
+    </label>
+
+    <!-- Contact controls decide whether a report shows public contact information. -->
+    <label class="checkbox-field">
+      <input name="contact_visible" type="checkbox" {% if form_values.contact_visible %}checked{% endif %} />
+      <span>Show my contact information on this report</span>
+    </label>
+
+    <label class="full-width">
+      <span>Contact information</span>
+      <input name="contact_info" value="{{ form_values.contact_info }}" placeholder="Phone number, email, or office desk" />
+    </label>
+
+    <!-- Lost-item reports can offer reward details. -->
+    {% if item_type == 'lost' %}
+    <label class="full-width">
+      <span>Reward note</span>
+      <input name="reward_note" value="{{ form_values.reward_note }}" placeholder="Optional reward or thank-you note" />
+    </label>
+    {% endif %}
+
+    <!-- Found-item reports can be flagged as handed over to campus staff. -->
+    {% if item_type == 'found' %}
+    <label class="checkbox-field">
+      <input name="handed_to_admin" type="checkbox" {% if form_values.handed_to_admin %}checked{% endif %} />
+      <span>This item has already been handed to admin/security</span>
+    </label>
+
+    <label class="full-width">
+      <span>Storage location</span>
+      <input name="storage_location" value="{{ form_values.storage_location }}" placeholder="Security desk, hostel office, lab reception..." />
+    </label>
+    {% endif %}
+
+    <div class="button-row full-width">
+      <button class="button button-primary" type="submit">
+        {{ "Save Changes" if mode == 'edit' else "Publish Report" }}
+      </button>
+      {% if mode == 'edit' and item %}
+      <a class="button button-secondary" href="{{ url_for('item_detail', item_id=item.id_str) }}">Back to Report</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

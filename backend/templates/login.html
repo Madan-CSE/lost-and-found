@@ -1,0 +1,27 @@
+<!-- Login page for existing users. -->
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-layout">
+  <article class="auth-panel">
+    <p class="eyebrow">Welcome Back</p>
+    <h1>Log in to manage your reports.</h1>
+    <p class="lead">Review matches, submit claims, and follow return updates from your dashboard.</p>
+  </article>
+
+  <article class="panel auth-form-panel">
+    <h2>Login</h2>
+    <form method="post" class="stack-form">
+      <label>
+        <span>Email address</span>
+        <input name="email" type="email" placeholder="name@campus.edu" required />
+      </label>
+      <label>
+        <span>Password</span>
+        <input name="password" type="password" placeholder="Enter your password" required />
+      </label>
+      <button class="button button-primary" type="submit">Log In</button>
+    </form>
+    <p class="form-footnote">New here? <a href="{{ url_for('signup') }}">Create an account</a>.</p>
+  </article>
+</section>
+{% endblock %}

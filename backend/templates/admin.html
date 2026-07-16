@@ -1,0 +1,180 @@
+<!-- Admin dashboard for staff and campus security reviewers. -->
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-panel compact-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Admin Console</p>
+    <h1>Review claims and keep return workflows moving.</h1>
+    <p class="lead">This screen combines claim review, stored-item visibility, and recent report oversight.</p>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="metric-card">
+    <span class="metric-value">{{ metrics.users }}</span>
+    <span class="metric-label">Users</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ metrics.lost }}</span>
+    <span class="metric-label">Lost reports</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ metrics.found }}</span>
+    <span class="metric-label">Found reports</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ metrics.open }}</span>
+    <span class="metric-label">Open reports</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ metrics.claimed }}</span>
+    <span class="metric-label">Claimed reports</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ metrics.resolved }}</span>
+    <span class="metric-label">Resolved reports</span>
+  </article>
+</section>
+
+<section class="content-grid admin-grid">
+  <article class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Pending Claims</p>
+        <h2>Items waiting for review</h2>
+      </div>
+    </div>
+
+    {% if pending_claims %}
+    <div class="stack-list">
+      {% for claim in pending_claims %}
+      <article class="list-card list-card-wide">
+        <div class="list-card-main">
+          <div class="title-row">
+            <h3>{{ claim.claimant_name }}</h3>
+            <span class="pill pill-status">{{ claim.status_label }}</span>
+          </div>
+          <p><strong>Found item:</strong> <a href="{{ url_for('item_detail', item_id=claim.item.id_str) }}">{{ claim.item.title }}</a></p>
+          <p><strong>Evidence:</strong> {{ claim.evidence }}</p>
+          <p class="muted">Preferred contact: {{ claim.preferred_contact or "Not shared" }}</p>
+          <p class="muted">Meeting preference: {{ claim.meeting_preference or "Not shared" }}</p>
+          {% if claim.linked_lost_item %}
+          <p class="muted">Linked lost report: <a href="{{ url_for('item_detail', item_id=claim.linked_lost_item.id_str) }}">{{ claim.linked_lost_item.title }}</a></p>
+          {% endif %}
+        </div>
+
+        <form method="post" action="{{ url_for('review_claim', claim_id=claim.id_str) }}" class="stack-form compact-form">
+          <label>
+            <span>Review note</span>
+            <textarea name="review_note" placeholder="Optional note for the claimant"></textarea>
+          </label>
+          <div class="button-row">
+            <button class="button button-success" name="decision" value="approved" type="submit">Approve</button>
+            <button class="button button-danger" name="decision" value="rejected" type="submit">Reject</button>
+          </div>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No pending claims right now.</p>
+    {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Stored With Admin</p>
+        <h2>Found items currently in custody</h2>
+      </div>
+    </div>
+
+    {% if storage_items %}
+    <div class="stack-list">
+      {% for item in storage_items %}
+      <article class="list-card">
+        <div class="list-card-main">
+          <div class="title-row">
+            <h3><a href="{{ url_for('item_detail', item_id=item.id_str) }}">{{ item.title }}</a></h3>
+            <span class="pill pill-status">{{ item.status_label }}</span>
+          </div>
+          <p>{{ item.description }}</p>
+          <p class="muted">Stored at {{ item.storage_location or "Unknown location" }}</p>
+          <p class="muted">Reported by {{ item.owner_name or "Unknown user" }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No found items are currently marked as handed to admin.</p>
+    {% endif %}
+  </article>
+</section>
+
+<section class="content-grid admin-grid">
+  <article class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Top Match Scores</p>
+        <h2>Strong pairings across the system</h2>
+      </div>
+    </div>
+
+    {% if top_match_cards %}
+    <div class="stack-list">
+      {% for match in top_match_cards %}
+      <article class="list-card">
+        <div class="list-card-main">
+          <div class="title-row">
+            <h3>{{ match.lost_item.title }}</h3>
+            <span class="score-badge">{{ match.score_label }}</span>
+          </div>
+          <p class="muted">Possible found report: <a href="{{ url_for('item_detail', item_id=match.found_item.id_str) }}">{{ match.found_item.title }}</a></p>
+          {% if match.reasons %}
+          <ul class="detail-list">
+            {% for reason in match.reasons %}
+            <li>{{ reason }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No saved matches yet.</p>
+    {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Recent Reports</p>
+        <h2>Latest platform activity</h2>
+      </div>
+    </div>
+
+    {% if recent_reports %}
+    <div class="stack-list">
+      {% for item in recent_reports %}
+      <article class="list-card">
+        <div class="list-card-main">
+          <div class="title-row">
+            <h3><a href="{{ url_for('item_detail', item_id=item.id_str) }}">{{ item.title }}</a></h3>
+            <div class="pill-row">
+              <span class="pill pill-{{ item.type }}">{{ item.type_label }}</span>
+              <span class="pill pill-status">{{ item.status_label }}</span>
+            </div>
+          </div>
+          <p>{{ item.description }}</p>
+          <p class="muted">{{ item.owner_name or "Unknown user" }} • {{ item.created_label }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No reports have been created yet.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

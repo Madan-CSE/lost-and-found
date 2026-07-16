@@ -1,0 +1,52 @@
+<!-- Claim history page for the current user. -->
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">My Claims</p>
+      <h1>Claims you have submitted</h1>
+    </div>
+  </div>
+
+  {% if claim_cards %}
+  <div class="stack-list">
+    {% for claim in claim_cards %}
+    <article class="list-card">
+      <div class="list-card-main">
+        <div class="title-row">
+          <h3>
+            {% if claim.item %}
+            <a href="{{ url_for('item_detail', item_id=claim.item.id_str) }}">{{ claim.item.title }}</a>
+            {% else %}
+            Found item
+            {% endif %}
+          </h3>
+          <span class="pill pill-status">{{ claim.status_label }}</span>
+        </div>
+        <p><strong>Evidence:</strong> {{ claim.evidence }}</p>
+        <p class="muted">Submitted: {{ claim.created_label }}</p>
+        {% if claim.item %}
+        <p class="muted">Location: {{ claim.item.location_text }}</p>
+        {% endif %}
+        {% if claim.linked_lost_item %}
+        <p class="muted">Linked lost report: <a href="{{ url_for('item_detail', item_id=claim.linked_lost_item.id_str) }}">{{ claim.linked_lost_item.title }}</a></p>
+        {% endif %}
+        {% if claim.review_note %}
+        <p class="inline-note">{{ claim.review_note }}</p>
+        {% endif %}
+      </div>
+
+      {% if claim.status == 'pending' %}
+      <form method="post" action="{{ url_for('withdraw_claim', claim_id=claim.id_str) }}">
+        <button class="button button-secondary small-button" type="submit">Withdraw</button>
+      </form>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-state">You have not submitted any claims yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

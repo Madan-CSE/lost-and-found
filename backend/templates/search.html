@@ -1,0 +1,108 @@
+<!-- Search page for filtering lost and found reports. -->
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Search Reports</p>
+      <h1>Find matching lost and found entries</h1>
+    </div>
+  </div>
+
+  <form method="get" class="filter-grid">
+    <label>
+      <span>Keyword</span>
+      <input name="q" value="{{ filters.q }}" placeholder="bag, ID card, charger..." />
+    </label>
+    <label>
+      <span>Category</span>
+      <select name="category">
+        <option value="">All categories</option>
+        {% for category in item_categories %}
+        <option value="{{ category }}" {% if filters.category == category %}selected{% endif %}>{{ category|title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>Type</span>
+      <select name="type">
+        <option value="">Both</option>
+        <option value="lost" {% if filters.type == 'lost' %}selected{% endif %}>Lost</option>
+        <option value="found" {% if filters.type == 'found' %}selected{% endif %}>Found</option>
+      </select>
+    </label>
+    <label>
+      <span>Status</span>
+      <select name="status">
+        <option value="">All statuses</option>
+        {% for value, label in item_statuses %}
+        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>Location</span>
+      <input name="location" value="{{ filters.location }}" placeholder="Library, hostel, canteen..." />
+    </label>
+    <label>
+      <span>Color</span>
+      <input name="color" value="{{ filters.color }}" placeholder="Black, blue, red..." />
+    </label>
+    <label>
+      <span>Admin handover</span>
+      <select name="handed_to_admin">
+        <option value="">Either</option>
+        <option value="yes" {% if filters.handed_to_admin == 'yes' %}selected{% endif %}>Handed to admin</option>
+        <option value="no" {% if filters.handed_to_admin == 'no' %}selected{% endif %}>Not handed to admin</option>
+      </select>
+    </label>
+    <label>
+      <span>Sort by</span>
+      <select name="sort">
+        {% for value, label in sort_options %}
+        <option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="checkbox-field filter-checkbox">
+      <input name="mine" type="checkbox" value="1" {% if filters.mine == '1' %}checked{% endif %} />
+      <span>Only my reports</span>
+    </label>
+    <button class="button button-primary" type="submit">Search</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Results</p>
+      <h2>{{ result_items|length }} report{{ '' if result_items|length == 1 else 's' }} found</h2>
+    </div>
+  </div>
+
+  {% if result_items %}
+  <div class="card-grid">
+    {% for item in result_items %}
+    <article class="item-card">
+      <div class="pill-row">
+        <span class="pill pill-{{ item.type }}">{{ item.type_label }}</span>
+        <span class="pill pill-status">{{ item.status_label }}</span>
+      </div>
+      <h3><a href="{{ url_for('item_detail', item_id=item.id_str) }}">{{ item.title }}</a></h3>
+      <p>{{ item.description }}</p>
+      <ul class="meta-list">
+        <li>{{ item.category|title }}</li>
+        <li>{{ item.location_text }}</li>
+        <li>{{ item.incident_label }}</li>
+      </ul>
+      {% if item.handed_to_admin %}
+      <p class="inline-note">Currently stored with admin.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-state">No reports matched the current filters.</p>
+  {% endif %}
+</section>
+{% endblock %}

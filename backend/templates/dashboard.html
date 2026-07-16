@@ -1,0 +1,170 @@
+<!-- Authenticated dashboard shown after login. -->
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-panel compact-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Dashboard</p>
+    <h1>Welcome back, {{ user.name }}.</h1>
+    <p class="lead">Track your reports, review match suggestions, and keep your claim activity moving.</p>
+  </div>
+
+  <div class="button-row">
+    <a class="button button-danger" href="{{ url_for('report_item', item_type='lost') }}">Report Lost Item</a>
+    <a class="button button-success" href="{{ url_for('report_item', item_type='found') }}">Report Found Item</a>
+    <a class="button button-secondary" href="{{ url_for('search') }}">Search Reports</a>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="metric-card">
+    <span class="metric-value">{{ metrics.my_reports }}</span>
+    <span class="metric-label">My reports</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ metrics.open_reports }}</span>
+    <span class="metric-label">Open reports</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ metrics.pending_claims }}</span>
+    <span class="metric-label">Pending claims</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-value">{{ metrics.unread_notifications }}</span>
+    <span class="metric-label">Unread alerts</span>
+  </article>
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">My Activity</p>
+        <h2>Recent reports</h2>
+      </div>
+      <a href="{{ url_for('my_items') }}">View all</a>
+    </div>
+
+    {% if my_reports %}
+    <div class="stack-list">
+      {% for item in my_reports %}
+      <div class="list-card">
+        <div class="list-card-main">
+          <div class="title-row">
+            <h3><a href="{{ url_for('item_detail', item_id=item.id_str) }}">{{ item.title }}</a></h3>
+            <div class="pill-row">
+              <span class="pill pill-{{ item.type }}">{{ item.type_label }}</span>
+              <span class="pill pill-status">{{ item.status_label }}</span>
+            </div>
+          </div>
+          <p>{{ item.description }}</p>
+          <p class="muted">{{ item.category|title }} • {{ item.location_text }} • {{ item.incident_label }}</p>
+        </div>
+        <div class="mini-stats">
+          <span>{{ item.match_count }} matches</span>
+          {% if item.type == 'found' %}
+          <span>{{ item.claim_count }} claims</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">You have not created any reports yet.</p>
+    {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Suggested Matches</p>
+        <h2>High-confidence pairings</h2>
+      </div>
+    </div>
+
+    {% if match_summaries %}
+    <div class="stack-list">
+      {% for match in match_summaries %}
+      <div class="list-card">
+        <div class="list-card-main">
+          <div class="title-row">
+            <h3>{{ match.lost_item.title }}</h3>
+            <span class="score-badge">{{ match.score_label }}</span>
+          </div>
+          <p class="muted">Possible found report: <a href="{{ url_for('item_detail', item_id=match.found_item.id_str) }}">{{ match.found_item.title }}</a></p>
+          {% if match.reasons %}
+          <ul class="detail-list">
+            {% for reason in match.reasons %}
+            <li>{{ reason }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No strong matches yet. New matches will appear here automatically.</p>
+    {% endif %}
+  </article>
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Campus Feed</p>
+        <h2>Recently found items</h2>
+      </div>
+      <a href="{{ url_for('search', type='found') }}">Browse all found items</a>
+    </div>
+
+    {% if community_finds %}
+    <div class="card-grid">
+      {% for item in community_finds %}
+      <article class="item-card">
+        <div class="pill-row">
+          <span class="pill pill-found">{{ item.type_label }}</span>
+          <span class="pill pill-status">{{ item.status_label }}</span>
+        </div>
+        <h3><a href="{{ url_for('item_detail', item_id=item.id_str) }}">{{ item.title }}</a></h3>
+        <p>{{ item.description }}</p>
+        <p class="muted">{{ item.location_text }} • {{ item.incident_label }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No public found reports are available right now.</p>
+    {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Notifications</p>
+        <h2>Latest updates</h2>
+      </div>
+      <form method="post" action="{{ url_for('mark_notifications_read') }}">
+        <button class="button button-secondary small-button" type="submit">Mark All Read</button>
+      </form>
+    </div>
+
+    {% if notification_cards %}
+    <div class="stack-list">
+      {% for note in notification_cards %}
+      <div class="list-card {% if not note.read %}highlight-card{% endif %}">
+        <div class="list-card-main">
+          <p>{{ note.message }}</p>
+          <p class="muted">{{ note.created_label }}</p>
+        </div>
+        {% if note.link_url %}
+        <a class="text-link" href="{{ note.link_url }}">Open</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No notifications yet.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}
